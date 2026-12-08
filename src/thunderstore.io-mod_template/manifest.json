@@ -1,0 +1,10 @@
+{
+  "name": "LockLight",
+  "version_number": "0.0.0",
+  "website_url": "",
+  "description": "Only the host can move or store the ship's light switch. Anyone can still flip the lights.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305",
+    "ZacharyACoon-VanillaCompatible-1.0.0"
+  ]
+}
