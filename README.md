@@ -15,6 +15,7 @@ Only the host can move the ship's light switch. Prevents trolling.
 ## Features
 
 * Only the host can move or store the light switch: if anyone else moves or stores it, it is automatically reverted.
+* Only does anything when you host. When you join someone else's lobby, it doesn't touch the light switch at all.
 * Marked vanilla-compatible: with the Vanilla Compatible mod, lobbies stay labeled unmodded when every loaded mod is vanilla-compatible.
 
 ## Dependencies

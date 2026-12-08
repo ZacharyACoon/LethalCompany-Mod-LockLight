@@ -30,11 +30,5 @@ namespace LockLight
             if (!objectRef.TryGet(out NetworkObject netObj) || netObj == null) return null;
             return netObj.GetComponentInChildren<PlaceableShipObject>();
         }
-
-        internal static void Tip(string body)
-        {
-            if (HUDManager.Instance != null)
-                HUDManager.Instance.DisplayTip("Light switch locked", body, false, false, "LC_Tip1");
-        }
     }
 }

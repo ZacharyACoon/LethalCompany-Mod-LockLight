@@ -25,31 +25,29 @@ namespace LockLight
         private static void Finalizer() => HostOnly.CurrentRpcSender = null;
     }
 
-    /// <summary>Client side (modded non-host): leave build mode when the light switch is picked up.</summary>
-    [HarmonyPatch(typeof(ShipBuildModeManager), nameof(ShipBuildModeManager.EnterBuildMode))]
-    internal static class EnterBuildModePatch
-    {
-        private static void Postfix(ShipBuildModeManager __instance)
-        {
-            if (HostOnly.IsServer) return;
-            if (!__instance.InBuildMode || !HostOnly.IsLightSwitch(__instance.placingObject)) return;
-            __instance.CancelBuildMode(true);
-            HostOnly.Tip("Only the host can move the light switch.");
-        }
-    }
-
-    /// <summary>Server side: a non-host move of the light switch goes through, then the host moves it back.</summary>
+    /// <summary>
+    /// Server side: a host placement of the light switch saves its home spot; a non-host move goes
+    /// through, then the host moves it back.
+    /// </summary>
     [HarmonyPatch(typeof(ShipBuildModeManager), nameof(ShipBuildModeManager.PlaceShipObjectServerRpc))]
     internal static class PlaceObjectServerRpcPatch
     {
-        private static void Prefix(NetworkObjectReference objectRef, out bool __state)
+        private static void Prefix(NetworkObjectReference objectRef, Vector3 newPosition, Vector3 newRotation, out bool __state)
         {
             __state = false;
             try
             {
+                // The host's own placement (build mode, or our revert): that's the new home spot.
+                if (HostOnly.IsServer && !HostOnly.RemoteNonHostRpc)
+                {
+                    if (HostOnly.IsLightSwitch(HostOnly.GetPlaceable(objectRef)))
+                        Revert.HostPlaced(newPosition, newRotation);
+                    return;
+                }
+
                 PlaceableShipObject obj = NonHostSwitch(objectRef, "move");
                 if (obj == null) return;
-                Revert.SnapshotSwitch(obj);
+                Revert.BeforeNonHostChange(obj);
                 __state = true;
             }
             catch (Exception e) { Mod.Log.LogError($"PlaceObjectServerRpcPatch: {e}"); }
@@ -57,7 +55,7 @@ namespace LockLight
 
         private static void Postfix(Vector3 newPosition, Vector3 newRotation, bool __state)
         {
-            if (__state) Revert.ScheduleMove(newPosition, newRotation);
+            if (__state) Revert.NonHostMoved(newPosition, newRotation);
         }
 
         /// <summary>The light switch, if this RPC is a non-host acting on it; otherwise null.</summary>
@@ -75,22 +73,22 @@ namespace LockLight
     [HarmonyPatch(typeof(ShipBuildModeManager), nameof(ShipBuildModeManager.StoreObjectServerRpc))]
     internal static class StoreObjectServerRpcPatch
     {
-        private static void Prefix(NetworkObjectReference objectRef, out int __state)
+        private static void Prefix(NetworkObjectReference objectRef, out bool __state)
         {
-            __state = -1;
+            __state = false;
             try
             {
                 PlaceableShipObject obj = PlaceObjectServerRpcPatch.NonHostSwitch(objectRef, "store");
                 if (obj == null) return;
-                Revert.SnapshotSwitch(obj);
-                __state = obj.unlockableID;
+                Revert.BeforeNonHostChange(obj);
+                __state = true;
             }
             catch (Exception e) { Mod.Log.LogError($"StoreObjectServerRpcPatch: {e}"); }
         }
 
-        private static void Postfix(int __state)
+        private static void Postfix(bool __state)
         {
-            if (__state >= 0) Revert.ScheduleUnstore(__state);
+            if (__state) Revert.NonHostStored();
         }
     }
 }
