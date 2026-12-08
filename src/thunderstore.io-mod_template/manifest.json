@@ -5,6 +5,5 @@
   "description": "Only the host can move the ship's light switch.",
   "dependencies": [
     "BepInEx-BepInExPack-5.4.2305",
-    "ZacharyACoon-VanillaCompatible-1.0.0"
   ]
 }
