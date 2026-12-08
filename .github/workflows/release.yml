@@ -1,0 +1,41 @@
+# On a version tag (v1.2.3), builds the mod with the Dockerfile and publishes a GitHub release
+# with it as an asset. The version comes from the tag (see Directory.Build.targets).
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # full history and tags, so git describe finds the tag
+
+      - name: Build BepInEx mod
+        run: docker build --target bepinex-mod --output type=local,dest=build/bepinex .
+
+      - name: Package for Thunderstore
+        shell: pwsh
+        run: ./docker-build-thunderstore-zip.ps1
+
+      - name: Check the build used the tag's version
+        run: |
+          echo "Built:"; ls -R build
+          ls "build/bepinex/mod_zacharyacoon_lock-light_${GITHUB_REF_NAME}_"*.dll
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bepinex=$(ls build/bepinex/mod_zacharyacoon_lock-light_v*.dll)
+          thunderstore=$(ls build/thunderstore.io/lethalcompany_zacharyacoon_locklight_v*.zip)
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
+            "$bepinex#BepInEx Mod (goes in Lethal Company\BepInEx\plugins)" \
+            "$thunderstore#Thunderstore.io package .zip (for mod managers like r2modman)"
