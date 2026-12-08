@@ -16,14 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0 # full history and tags, so git describe finds the tag
+          fetch-depth: 1
+          fetch-tags: true
 
-      - name: Build BepInEx mod
-        run: docker build --target bepinex-mod --output type=local,dest=build/bepinex .
-
-      - name: Package for Thunderstore
+      - name: Build (DLL and Thunderstore zip)
         shell: pwsh
-        run: ./docker-build-thunderstore-zip.ps1
+        run: ./docker-build-bepinex-mod.ps1
+
 
       - name: Check the build used the tag's version
         run: |
@@ -34,8 +33,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          bepinex=$(ls build/bepinex/mod_zacharyacoon_lock-light_v*.dll)
-          thunderstore=$(ls build/thunderstore.io/lethalcompany_zacharyacoon_locklight_v*.zip)
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
-            "$bepinex#BepInEx Mod (goes in Lethal Company\BepInEx\plugins)" \
-            "$thunderstore#Thunderstore.io package .zip (for mod managers like r2modman)"
+            "$(ls build/bepinex/*.dll)#BepInEx Mod (Lethal Company\BepInEx\plugins)" \
+            "$(ls build/thunderstore.io/*.zip)#Thunderstore.io package .zip (for mod managers like r2modman)"

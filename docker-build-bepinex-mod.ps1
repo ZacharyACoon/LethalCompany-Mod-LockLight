@@ -1,11 +1,11 @@
-# Builds the BepInEx mod in Docker into build\bepinex:
+# Builds the BepInEx mod and its Thunderstore package in Docker into build:
 #   build\bepinex\mod_zacharyacoon_lock-light_v{version}_{sha256}.dll
-# Needs Docker running. No game files needed.
-$ErrorActionPreference = 'Stop'
+#   build\thunderstore.io\lethalcompany_zacharyacoon_lock-light_v{version}_{first 16 hex of the sha256}.zip
 
-$out = "$PSScriptRoot/build/bepinex"
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+
+$out = "$PSScriptRoot/build"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
-# -dev version when there are uncommitted changes (checked here: inside Docker the copied files can look changed).
-$dirty = if (git -C $PSScriptRoot status --porcelain) { 'true' } else { 'false' }
-docker build --build-arg GIT_DIRTY=$dirty --target bepinex-mod --output "type=local,dest=$out" $PSScriptRoot
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+New-Item $out -ItemType Directory -Force | Out-Null
+docker build --target bepinex-mod --output "type=local,dest=$out" $PSScriptRoot

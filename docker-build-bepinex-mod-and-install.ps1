@@ -9,9 +9,7 @@ if (Get-Process 'Lethal Company' -ErrorAction SilentlyContinue) { throw 'Close L
 if (-not (Test-Path "$GameDir\BepInEx")) { throw "BepInEx not found in $GameDir" }
 
 & "$PSScriptRoot\docker-build-bepinex-mod.ps1"
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-# Replace any earlier build of this mod (only its own DLLs: plugins holds other mods too).
+# remove and replace earlier dlls of this mod
 $plugins = "$GameDir\BepInEx\plugins"
 New-Item -ItemType Directory -Force $plugins | Out-Null
 Remove-Item "$plugins\mod_zacharyacoon_lock-light_v*.dll" -Force -ErrorAction SilentlyContinue
