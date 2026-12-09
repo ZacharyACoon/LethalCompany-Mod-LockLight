@@ -9,4 +9,4 @@ Copy-Item "$PSScriptRoot/README.md" $stage
 Copy-Item $dll (New-Item "$stage/plugins" -ItemType Directory)
 (Get-Content "$stage/manifest.json" -Raw).Replace('"0.0.0"', "`"$version`"") | Set-Content "$stage/manifest.json" -NoNewline
 New-Item "$PSScriptRoot/build/thunderstore.io" -ItemType Directory -Force | Out-Null
-Compress-Archive "$stage/*" "$PSScriptRoot/build/thunderstore.io/lethalcompany_zacharyacoon_recentplayers_v${version}_$hash.zip" -Force
+Compress-Archive "$stage/*" "$PSScriptRoot/build/thunderstore.io/lethalcompany_zacharyacoon_lock-light_v${version}_$hash.zip" -Force
