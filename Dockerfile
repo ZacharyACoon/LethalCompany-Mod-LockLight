@@ -6,5 +6,5 @@ RUN dotnet publish LockLight.csproj -o build/bepinex
 RUN pwsh ./thunderstore-zip.ps1
 
 FROM scratch AS bepinex-mod
-COPY --from=build /app/build/bepinex/mod_zacharyacoon_recent-players_*.dll /bepinex/
+COPY --from=build /app/build/bepinex/mod_zacharyacoon_lock-light_*.dll /bepinex/
 COPY --from=build /app/build/thunderstore.io/ /thunderstore.io/
