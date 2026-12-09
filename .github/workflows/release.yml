@@ -23,7 +23,6 @@ jobs:
         shell: pwsh
         run: ./docker-build-bepinex-mod.ps1
 
-
       - name: Check the build used the tag's version
         run: |
           echo "Built:"; ls -R build
